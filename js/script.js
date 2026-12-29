@@ -1,81 +1,14 @@
 /* =========================================================
    CINEradar — ANA JAVASCRIPT DOSYASI
    1) Masaüstü ve mobil uyumlu, kasma yapmayan gerçekçi fener efekti
-   2) Ana sayfa ihtiyaca göre hızlı salon filtreleme
-   3) Etkileşimli CINEradar koltuk radarı bilgi satırı
-   4) Sağda kaydırdıkça yüzen Mısır Floating Action Button (Yukarı Çık)
-   5) Deneyim formu doğrulama, görsel önizleme, URL salon seçimi
+   2) Sağda kaydırdıkça yüzen Mısır Floating Action Button (Yukarı Çık)
+   3) Deneyim formu doğrulama, görsel önizleme, URL salon seçimi
+   4) İstanbul sinema rehberi filtreleme, salon detay akordeon ve fotoğraf lightbox
    ========================================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
   const hareketAzaltTercihi = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const dokunmatikCihazMi = () => window.matchMedia("(pointer: coarse)").matches;
-
-  /* 0. ÇİFT KATMANLI HERO GEÇİŞİ — AÇILIŞ SÖZÜ YUKARI SİLİNİRKEN FENER SAHNESİ ORTAYA ÇIKAR */
-  const heroKaydirmaAlani = document.getElementById("hero-kaydirma-alani");
-  const sabitSahne = heroKaydirmaAlani ? heroKaydirmaAlani.querySelector(".hero-sabit-sahne") : null;
-  const ustMenu = document.querySelector(".ust-menu");
-  const acilisHero = document.getElementById("acilis-hero");
-  const fenerSahne = document.getElementById("fener-alani");
-
-  if (heroKaydirmaAlani && sabitSahne && acilisHero && fenerSahne) {
-    let heroRaf = null;
-    let sonGiris = 0;
-    const yumusakAdim = (t) => t * t * (3 - 2 * t);
-
-    const heroOlculer = () => {
-      const ustBoy = ustMenu ? ustMenu.offsetHeight : 0;
-      const toplamMenzil = Math.max(1, heroKaydirmaAlani.offsetHeight - sabitSahne.offsetHeight);
-      const gecisMenzili = Math.max(140, toplamMenzil * 0.76);
-      return { ustBoy, gecisMenzili };
-    };
-
-    const heroSahneGuncelle = () => {
-      heroRaf = null;
-      if (hareketAzaltTercihi()) {
-        heroKaydirmaAlani.classList.remove("hero-gecis-hazir", "fener-beklemede");
-        heroKaydirmaAlani.style.setProperty("--acilis-cikis", "0");
-        heroKaydirmaAlani.style.setProperty("--fener-giris", "1");
-        sonGiris = 1;
-        return;
-      }
-
-      heroKaydirmaAlani.classList.add("hero-gecis-hazir");
-      const { ustBoy, gecisMenzili } = heroOlculer();
-      const kayma = Math.max(0, ustBoy - heroKaydirmaAlani.getBoundingClientRect().top);
-      const p = Math.min(1, Math.max(0, kayma / gecisMenzili));
-      const cikis = yumusakAdim(Math.min(1, Math.max(0, p / 0.66)));
-      const giris = yumusakAdim(Math.min(1, Math.max(0, (p - 0.24) / 0.76)));
-
-      heroKaydirmaAlani.style.setProperty("--acilis-cikis", cikis.toFixed(3));
-      heroKaydirmaAlani.style.setProperty("--fener-giris", giris.toFixed(3));
-      heroKaydirmaAlani.classList.toggle("fener-beklemede", giris < 0.35);
-      sonGiris = giris;
-    };
-
-    heroSahneGuncelle();
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (heroRaf === null) {
-          heroRaf = requestAnimationFrame(heroSahneGuncelle);
-        }
-      },
-      { passive: true }
-    );
-    window.addEventListener("resize", heroSahneGuncelle);
-    window.addEventListener("pageshow", heroSahneGuncelle);
-
-    fenerSahne.addEventListener("focusin", () => {
-      if (hareketAzaltTercihi() || sonGiris >= 0.95) {
-        return;
-      }
-      const { ustBoy, gecisMenzili } = heroOlculer();
-      const hedefY = Math.max(0, heroKaydirmaAlani.offsetTop - ustBoy + gecisMenzili);
-      window.scrollTo({ top: hedefY, behavior: "auto" });
-      heroSahneGuncelle();
-    });
-  }
 
   /* 1. YUMUŞAK VE AKICI FENER EFEKTİ (Yalnızca Fine Pointer + Hareket İzniyle) */
   const fenerAlani = document.getElementById("fener-alani");
@@ -178,411 +111,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  /* 2. ANA SAYFA — İHTİYACA GÖRE HIZLI SALON FİLTRELEME */
-  const salonFiltreButonlari = document.querySelectorAll(".salon-filtre-buton");
-  const salonKartlari = document.querySelectorAll(".salon-kart[data-kategori]");
-
-  if (salonFiltreButonlari.length > 0 && salonKartlari.length > 0) {
-    salonFiltreButonlari.forEach((buton) => {
-      buton.addEventListener("click", () => {
-        const kategori = buton.dataset.salonFiltre;
-        salonFiltreButonlari.forEach((b) => {
-          const aktif = b === buton;
-          b.classList.toggle("aktif", aktif);
-          b.setAttribute("aria-pressed", aktif ? "true" : "false");
-        });
-
-        salonKartlari.forEach((kart) => {
-          const kategoriler = (kart.dataset.kategori || "").split(" ");
-          const goster = kategori === "tumu" || kategoriler.includes(kategori);
-          kart.hidden = !goster;
-        });
-      });
-    });
-  }
-
-  /* 3. ETKİLEŞİMLİ GERÇEK SALON KOLTUK HARİTASI (6 FORMAT MİMARİSİ) */
-  const aralikDizisi = (bas, bit) => {
-    const sonuc = [];
-    const adim = bas <= bit ? 1 : -1;
-    for (let i = bas; adim > 0 ? i <= bit : i >= bit; i += adim) {
-      sonuc.push(i);
-    }
-    return sonuc;
-  };
-
-  const SALON_HARITALARI = {
-    "premium-cinema": {
-      sinif: "harita-format-premium",
-      ustYon: { sol: "GİRİŞ →", sag: "ÇIKIŞ →" },
-      varsayilan: "D5",
-      numaraGoster: true,
-      satirlar: ["A", "B", "C", "D", "E", "F", "G"].map((harf) => ({
-        harf,
-        bolumler: [
-          { tip: "cift", koltuklar: [1, 2] },
-          { tip: "koridor" },
-          { tip: "cift", koltuklar: [3, 4] },
-          { tip: "cift", koltuklar: [5, 6] },
-          { tip: "cift", koltuklar: [7, 8] },
-          { tip: "koridor" },
-          { tip: "cift", koltuklar: [9, 10] }
-        ]
-      })),
-      degerlendir: (harf, no) => {
-        const merkez = no >= 3 && no <= 8;
-        const bolge = merkez ? "Merkez İkili" : no <= 2 ? "Sol Kanat" : "Sağ Kanat";
-        if (harf === "A") {
-          return { sinif: "yakin", mesaj: `${harf}${no} · ${bolge} — Perdeye yakın, başı hafif yukarıda tutmayı gerektirir.` };
-        }
-        if ((harf === "C" || harf === "D" || harf === "E") && merkez) {
-          return { sinif: "ideal", mesaj: `★ ${harf}${no} · ${bolge} — Perde tam göz hizasında, sehpa ve diz mesafesi ideal.` };
-        }
-        return { sinif: "standart", mesaj: `${harf}${no} · ${bolge} — Kademeli amfi yüksekliğiyle engelsiz görüş.` };
-      }
-    },
-
-    "4dx": {
-      sinif: "harita-format-4dx",
-      ustYon: { sol: "← ÇIKIŞ", sag: "" },
-      altYon: { sol: "", sag: "↑ GİRİŞ" },
-      varsayilan: "E9",
-      numaraGoster: true,
-      satirlar: [
-        ...["A", "B"].map((harf) => ({
-          harf,
-          bolumler: [
-            { tip: "platform", koltuklar: [16, 15, 14, 13] },
-            { tip: "platform", koltuklar: [12, 11, 10, 9] },
-            { tip: "koridor" },
-            { tip: "platform", koltuklar: [8, 7, 6, 5] },
-            { tip: "platform", koltuklar: [4, 3, 2, 1] }
-          ]
-        })),
-        { tip: "yatay-koridor", etiket: "GEÇİŞ KORİDORU" },
-        ...["C", "D", "E", "F", "G", "H", "I"].map((harf) => ({
-          harf,
-          bolumler: [
-            { tip: "platform", koltuklar: [16, 15, 14, 13] },
-            { tip: "platform", koltuklar: [12, 11, 10, 9] },
-            { tip: "koridor" },
-            { tip: "platform", koltuklar: [8, 7, 6, 5] },
-            { tip: "platform", koltuklar: [4, 3, 2, 1] }
-          ]
-        }))
-      ],
-      degerlendir: (harf, no) => {
-        const merkezPlatform = no >= 5 && no <= 12;
-        const platformAd = no >= 13 ? "Sol Dış 4'lü" : no >= 9 ? "Sol Merkez 4'lü" : no >= 5 ? "Sağ Merkez 4'lü" : "Sağ Dış 4'lü";
-        if (harf === "A" || harf === "B") {
-          return { sinif: "yakin", mesaj: `${harf}${no} · ${platformAd} — Yoğun sis sahnelerinde altyazı kısa süreli perdelenebilir.` };
-        }
-        if ((harf === "E" || harf === "F") && merkezPlatform) {
-          return { sinif: "ideal", mesaj: `★ ${harf}${no} · ${platformAd} — Tavan fanları, yan ışık ve hareket dengesi zirvede.` };
-        }
-        return { sinif: "standart", mesaj: `${harf}${no} · ${platformAd} — Dengeli hareket senkronizasyonu ve ferah görüş.` };
-      }
-    },
-
-    starium: {
-      sinif: "harita-format-starium",
-      ustYon: { sol: "← ÇIKIŞ", sag: "← GİRİŞ" },
-      varsayilan: "H11",
-      numaraGoster: false,
-      satirlar: [
-        ...["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"].map((harf) => ({
-          harf,
-          bolumler: [
-            { tip: "seri", koltuklar: aralikDizisi(1, 4) },
-            { tip: "koridor" },
-            { tip: "seri", koltuklar: aralikDizisi(5, 18) },
-            { tip: "koridor" },
-            { tip: "seri", koltuklar: aralikDizisi(19, 22) }
-          ]
-        })),
-        {
-          harf: "K",
-          bolumler: [
-            [1, 2], [3, 4], [5, 6], [7, 8], [9, 10], [11, 12], [13, 14], [15, 16], [17, 18]
-          ].map((cift) => ({ tip: "sweetbox", koltuklar: cift }))
-        }
-      ],
-      degerlendir: (harf, no) => {
-        if (harf === "K") {
-          const ciftBas = no % 2 === 1 ? no : no - 1;
-          return { sinif: "sweetbox", mesaj: `K${ciftBas}–K${ciftBas + 1} · Sweetbox İkili — En arka sırada geniş kanepe konforu ve tüm perdeye hakim bakış.` };
-        }
-        const bolge = no <= 4 ? "Sol Kanat" : no >= 19 ? "Sağ Kanat" : "Orta Blok";
-        if (harf === "A" || harf === "B" || harf === "C" || harf === "D") {
-          return { sinif: "yakin", mesaj: `${harf}${no} · ${bolge} — İlk 4 sırada geniş yatay ekranın iki ucunu takip etmek yorucudur.` };
-        }
-        if ((harf === "H" || harf === "I" || harf === "J") && no >= 8 && no <= 15) {
-          return { sinif: "ideal", mesaj: `★ ${harf}${no} · ${bolge} — Tüm kadraj tek bakışta, Dolby Atmos tavan odağı tam tepede.` };
-        }
-        return { sinif: "standart", mesaj: `${harf}${no} · ${bolge} — Yüksek 4K lazer kontrastı ve temiz görüş açısı.` };
-      }
-    },
-
-    screenx: {
-      sinif: "harita-format-screenx",
-      screenxYanPerde: true,
-      ustYon: { sol: "SOL MERDİVEN", sag: "SAĞ MERDİVEN" },
-      varsayilan: "H8",
-      numaraGoster: true,
-      satirlar: ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K"].map((harf) => ({
-        harf,
-        bolumler: [{ tip: "seri", koltuklar: aralikDizisi(1, 16) }]
-      })),
-      degerlendir: (harf, no) => {
-        const kenar = no <= 3 || no >= 14;
-        const tamMerkez = no >= 6 && no <= 11;
-        const bolge = tamMerkez ? "Tam Merkez" : kenar ? (no <= 3 ? "Sol Kenar" : "Sağ Kenar") : "Orta-Yan";
-        if (harf === "A" || harf === "B" || harf === "C") {
-          return { sinif: "yakin", mesaj: `${harf}${no} · ${bolge} — İlk 3 sıra yan perdeleri geride bırakır, 270° etki kaybolur.` };
-        }
-        if ((harf === "D" || harf === "E" || harf === "F" || harf === "G" || harf === "H" || harf === "I") && kenar) {
-          return { sinif: "yakin", mesaj: `${harf}${no} · ${bolge} — Yakın yan duvar dik açıda kalır, üç cephe simetrisi bozulur.` };
-        }
-        if ((harf === "G" || harf === "H" || harf === "I") && tamMerkez) {
-          return { sinif: "ideal", mesaj: `★ ${harf}${no} · ${bolge} — Ana perde ve iki yan duvarı eşit açıyla gören en simetrik 270° nokta.` };
-        }
-        return { sinif: "standart", mesaj: `${harf}${no} · ${bolge} — Panoramik sahnelerde dengeli ve rahat görüş.` };
-      }
-    },
-
-    imax: {
-      sinif: "harita-format-imax",
-      varsayilan: "G13",
-      numaraGoster: false,
-      satirlar: [
-        ...["A", "B"].map((harf) => ({
-          harf,
-          dar: true,
-          bolumler: [
-            { tip: "seri", koltuklar: aralikDizisi(1, 4) },
-            { tip: "koridor" },
-            { tip: "seri", koltuklar: aralikDizisi(5, 18) },
-            { tip: "koridor" },
-            { tip: "seri", koltuklar: aralikDizisi(19, 22) }
-          ]
-        })),
-        ...["C", "D", "E", "F", "G", "H", "I", "J", "K", "L"].map((harf) => ({
-          harf,
-          bolumler: [
-            { tip: "seri", koltuklar: aralikDizisi(1, 5) },
-            { tip: "koridor" },
-            { tip: "seri", koltuklar: aralikDizisi(6, 21) },
-            { tip: "koridor" },
-            { tip: "seri", koltuklar: aralikDizisi(22, 26) }
-          ]
-        }))
-      ],
-      degerlendir: (harf, no) => {
-        const darMi = harf === "A" || harf === "B";
-        const bolge = darMi
-          ? no <= 4 ? "Ön Sol" : no >= 19 ? "Ön Sağ" : "Ön Orta"
-          : no <= 5 ? "Sol Kanat" : no >= 22 ? "Sağ Kanat" : "Orta Blok";
-        if (harf === "A" || harf === "B" || harf === "C") {
-          return { sinif: "yakin", mesaj: `${harf}${no} · ${bolge} — Dev perde görüş alanını aşar, boyun yorgunluğu oluşur.` };
-        }
-        if ((harf === "G" || harf === "H" || harf === "I") && no >= 9 && no <= 18) {
-          return { sinif: "ideal", mesaj: `★ ${harf}${no} · ${bolge} — Göz hizası tam merkezde, görüntü ve lazer ses odağı maksimum.` };
-        }
-        return { sinif: "standart", mesaj: `${harf}${no} · ${bolge} — Dik stadyum eğimiyle engelsiz ve net görüş.` };
-      }
-    }
-  };
-
-  const kapiSatiriOlustur = (yon, altMi) => {
-    if (!yon || (!yon.sol && !yon.sag)) return null;
-    const satir = document.createElement("div");
-    satir.className = altMi ? "harita-kapi-satir harita-kapi-alt" : "harita-kapi-satir";
-    satir.setAttribute("aria-hidden", "true");
-
-    const sol = document.createElement("span");
-    sol.className = yon.sol ? "harita-kapi-yon" : "harita-kapi-yon harita-kapi-bos";
-    sol.textContent = yon.sol || ".";
-
-    const sag = document.createElement("span");
-    sag.className = yon.sag ? "harita-kapi-yon" : "harita-kapi-yon harita-kapi-bos";
-    sag.textContent = yon.sag || ".";
-
-    satir.appendChild(sol);
-    satir.appendChild(sag);
-    return satir;
-  };
-
-  const koltukRadarlari = document.querySelectorAll(".koltuk-radari");
-
-  koltukRadarlari.forEach((radar) => {
-    const salonAnahtar = (radar.dataset.salonHarita || "").trim();
-    const haritaVeri = SALON_HARITALARI[salonAnahtar];
-    const mevcutIzgara = radar.querySelector(".radar-sira-izgara");
-
-    const bilgiSatiri = document.createElement("p");
-    bilgiSatiri.className = "radar-canli-bilgi";
-    bilgiSatiri.setAttribute("aria-live", "polite");
-
-    if (haritaVeri && mevcutIzgara) {
-      const sahneSarici = document.createElement("div");
-      sahneSarici.className = haritaVeri.screenxYanPerde
-        ? `harita-sahne-sarici harita-screenx-sahne ${haritaVeri.sinif}`
-        : `harita-sahne-sarici ${haritaVeri.sinif}`;
-
-      if (haritaVeri.screenxYanPerde) {
-        const solYan = document.createElement("div");
-        solYan.className = "harita-yan-perde harita-yan-perde-sol";
-        solYan.setAttribute("aria-hidden", "true");
-        solYan.innerHTML = "<span>270° SOL PERDE</span>";
-
-        const sagYan = document.createElement("div");
-        sagYan.className = "harita-yan-perde harita-yan-perde-sag";
-        sagYan.setAttribute("aria-hidden", "true");
-        sagYan.innerHTML = "<span>270° SAĞ PERDE</span>";
-
-        sahneSarici.appendChild(solYan);
-        sahneSarici.appendChild(sagYan);
-      }
-
-      const ustYonSatir = kapiSatiriOlustur(haritaVeri.ustYon, false);
-      if (ustYonSatir) sahneSarici.appendChild(ustYonSatir);
-
-      const govde = document.createElement("div");
-      govde.className = "harita-govde";
-
-      const koltukButonuOlustur = (harf, no) => {
-        const bilgi = haritaVeri.degerlendir(harf, no);
-        const koltuk = document.createElement("span");
-        koltuk.className = "harita-koltuk";
-        if (bilgi.sinif === "ideal") koltuk.classList.add("harita-koltuk-ideal");
-        else if (bilgi.sinif === "yakin") koltuk.classList.add("harita-koltuk-yakin");
-        else if (bilgi.sinif === "sweetbox") koltuk.classList.add("harita-koltuk-sweetbox");
-
-        const kod = `${harf}${no}`;
-        koltuk.dataset.kod = kod;
-        koltuk.setAttribute("aria-hidden", "true");
-        if (haritaVeri.numaraGoster) {
-          koltuk.textContent = String(no);
-        }
-
-        return koltuk;
-      };
-
-      haritaVeri.satirlar.forEach((satir) => {
-        if (satir.tip === "yatay-koridor") {
-          const ara = document.createElement("div");
-          ara.className = "harita-yatay-koridor";
-          ara.setAttribute("aria-hidden", "true");
-          ara.textContent = satir.etiket || "KORİDOR";
-          govde.appendChild(ara);
-          return;
-        }
-
-        const satirEl = document.createElement("div");
-        satirEl.className = satir.dar ? "harita-sira-satir harita-sira-dar" : "harita-sira-satir";
-
-        const solHarf = document.createElement("span");
-        solHarf.className = "harita-harf";
-        solHarf.setAttribute("aria-hidden", "true");
-        solHarf.textContent = satir.harf;
-
-        const koltukAlani = document.createElement("div");
-        koltukAlani.className = "harita-koltuklar";
-
-        satir.bolumler.forEach((bolum) => {
-          if (bolum.tip === "koridor") {
-            const koridor = document.createElement("span");
-            koridor.className = "harita-koridor";
-            koridor.setAttribute("aria-hidden", "true");
-            koltukAlani.appendChild(koridor);
-          } else if (bolum.tip === "cift" || bolum.tip === "sweetbox") {
-            const cift = document.createElement("div");
-            cift.className = bolum.tip === "sweetbox" ? "harita-cift-grup harita-sweetbox-grup" : "harita-cift-grup";
-            bolum.koltuklar.forEach((no) => cift.appendChild(koltukButonuOlustur(satir.harf, no)));
-            koltukAlani.appendChild(cift);
-          } else if (bolum.tip === "platform") {
-            const plat = document.createElement("div");
-            plat.className = "harita-platform-dortlu";
-            bolum.koltuklar.forEach((no) => plat.appendChild(koltukButonuOlustur(satir.harf, no)));
-            koltukAlani.appendChild(plat);
-          } else if (bolum.tip === "seri") {
-            bolum.koltuklar.forEach((no) => koltukAlani.appendChild(koltukButonuOlustur(satir.harf, no)));
-          }
-        });
-
-        const sagHarf = document.createElement("span");
-        sagHarf.className = "harita-harf";
-        sagHarf.setAttribute("aria-hidden", "true");
-        sagHarf.textContent = satir.harf;
-
-        satirEl.appendChild(solHarf);
-        satirEl.appendChild(koltukAlani);
-        satirEl.appendChild(sagHarf);
-        govde.appendChild(satirEl);
-      });
-
-      sahneSarici.appendChild(govde);
-
-      const altYonSatir = kapiSatiriOlustur(haritaVeri.altYon, true);
-      if (altYonSatir) sahneSarici.appendChild(altYonSatir);
-
-      mevcutIzgara.replaceWith(sahneSarici);
-      return;
-    }
-
-    /* Yedek (data-salon-harita olmayan şemalar için) */
-    const bloklar = radar.querySelectorAll(".radar-blok");
-    if (bloklar.length === 0) return;
-
-    bilgiSatiri.textContent = "Haritadaki koltuk bloklarını seçerek (tıklama veya Enter/Space) sıraya özel notu görebilirsiniz.";
-    radar.appendChild(bilgiSatiri);
-
-    bloklar.forEach((blok) => {
-      if (blok.tagName !== "BUTTON") {
-        blok.setAttribute("tabindex", "0");
-        blok.setAttribute("role", "button");
-      }
-      blok.setAttribute("aria-pressed", "false");
-
-      let mesaj = (blok.dataset.not || "").trim();
-      if (!mesaj) {
-        mesaj = "Standart Bölge: Dengeli görüş açısı, hafif yan veya üst perspektif.";
-        if (blok.classList.contains("radar-blok-ideal")) {
-          mesaj = "★ İdeal Radar Bölgesi: Perde tam göz hizasında, ses dengesi ve görüntü bütünlüğü maksimum.";
-        } else if (blok.classList.contains("radar-blok-yakin")) {
-          mesaj = "Dikkat Bölgesi: Perdeye çok yakın veya dik yan açı; boyun açısı yorucu olabilir.";
-        }
-      }
-      if (!blok.getAttribute("aria-label")) {
-        blok.setAttribute("aria-label", mesaj);
-      }
-
-      const notuGoster = () => {
-        bilgiSatiri.textContent = mesaj;
-      };
-
-      const bloguSec = () => {
-        bloklar.forEach((diger) => {
-          const secili = diger === blok;
-          diger.classList.toggle("secili", secili);
-          diger.setAttribute("aria-pressed", secili ? "true" : "false");
-        });
-        notuGoster();
-      };
-
-      blok.addEventListener("mouseenter", notuGoster);
-      blok.addEventListener("focus", notuGoster);
-      blok.addEventListener("click", bloguSec);
-      blok.addEventListener("keydown", (olay) => {
-        if (olay.key === "Enter" || olay.key === " ") {
-          olay.preventDefault();
-          bloguSec();
-        }
-      });
-    });
-  });
-
-  /* 4. SAĞDA KAYDIRDIKÇA YÜZEN MISIR FLOATING ACTION BUTTON */
+  /* 2. SAĞDA KAYDIRDIKÇA YÜZEN MISIR FLOATING ACTION BUTTON */
   const misirFab = document.getElementById("misir-fab");
 
   if (misirFab) {
@@ -598,7 +127,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  /* 5. KULLANICI DENEYİM KAYIT FORMU, GÖRSEL ÖNİZLEME VE GÜVENLİK */
+  /* 3. KULLANICI DENEYİM KAYIT FORMU, GÖRSEL ÖNİZLEME VE GÜVENLİK */
   const deneyimFormu = document.getElementById("salon-kayit-formu");
   const sonucKutusu = document.getElementById("form-sonuc-mesaji");
   const temizleButonu = document.querySelector(".buton-temizle");
@@ -802,7 +331,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  /* 6. SİNEMALAR SAYFASI — FORMAT, YAKA VE İLÇE FİLTRELEME */
+  /* 4. SİNEMALAR SAYFASI — FORMAT, YAKA VE İLÇE FİLTRELEME */
   const formatButonlari = document.querySelectorAll(".sinema-format-buton");
   const ilceSecim = document.getElementById("sinema-ilce-filtre");
   const sinemaRehberKartlari = document.querySelectorAll(".sinema-rehber-kart");
@@ -877,7 +406,7 @@ document.addEventListener("DOMContentLoaded", () => {
     sinemalariFiltrele();
   }
 
-  /* 7. DETAY SAYFASI — AÇILIR SİNEMA LİSTESİ PANELİ */
+  /* 5. DETAY SAYFASI — AÇILIR SİNEMA LİSTESİ PANELİ */
   const sinemaAcButonlar = document.querySelectorAll(".detay-sinema-buton[aria-controls]");
 
   sinemaAcButonlar.forEach((buton) => {
@@ -900,7 +429,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  /* 8. DETAY SAYFASI — EDİTORYAL FOTOĞRAF LIGHTBOX (<dialog>) */
+  /* 6. DETAY SAYFASI — EDİTORYAL FOTOĞRAF LIGHTBOX (<dialog>) */
   const galeriOgeleri = Array.from(document.querySelectorAll(".tam-perde-kapsayici, .bento-kare"));
 
   if (galeriOgeleri.length > 0 && typeof HTMLDialogElement !== "undefined") {

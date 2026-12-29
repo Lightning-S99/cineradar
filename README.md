@@ -2,11 +2,11 @@
 
 İstanbul'daki özel sinema salonu teknolojilerini gerçek saha fotoğrafları, salon özellikleri ve ideal koltuk şemalarıyla tanıtan statik web sitesi.
 
-**Sürüm:** `v2.5.0` · **Tür:** Statik ön yüz (derleme veya paket kurulumu gerektirmez)
+**Sürüm:** `v2.6.5` · **Tür:** Statik ön yüz (derleme veya paket kurulumu gerektirmez)
 
 ## Özellikler
 
-- **Çift katmanlı açılış ve fener efekti:** Kaydırıldıkça açılan ikinci hero sahnesi, imleç takipli fener aydınlatması ve tek kapsül kontrol çubuğu.
+- **Etkileşimli karanlık fener açılış ekranı:** İmleç takipli fener aydınlatması, ışığı sabitleme kontrolü ve salonlara hızlı geçiş çubuğu.
 - **5 özel salon incelemesi:** IMAX, 4DX, ScreenX, STARIUM ve Premium Cinema için ayrı detay sayfaları.
 - **Gerçek saha galerisi & lightbox:** Her salondan çekilen, EXIF/GPS verileri temizlenmiş fotoğraflar ve harici eklentisiz `<dialog>` büyütme penceresi.
 - **Sade koltuk planı şemaları:** Her salon için en iyi, normal ve kötü görüş açılarını gösteren koyu temalı statik SVG oturma düzeni görselleri.
@@ -46,7 +46,7 @@ CINEradar/
 │   ├── starium-img/
 │   └── premium-img/
 ├── _headers               # Güvenlik başlıkları (Netlify/Cloudflare Pages uyumlu)
-├── VERSION                # Proje sürüm numarası (2.5.0)
+├── VERSION                # Proje sürüm numarası (2.6.5)
 └── README.md
 ```
 
