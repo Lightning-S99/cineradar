@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
   <title>ScreenX Salon İncelemesi | CINEradar</title>
   <meta name="description" content="ScreenX 270 derece üç cepheli panoramik perde teknolojisi, İstanbul'daki 5 ScreenX sineması, G–I tam merkez koltuk haritası ve incelemeler.">
   <link rel="icon" type="image/svg+xml" href="img/cineradar-logo.svg">
@@ -24,7 +24,7 @@
         <ul class="menu-linkler">
           <li><a href="index.html">Ana Sayfa</a></li>
           <li><a href="index.html#salonlar" class="aktif-bolum">Salonlar</a></li>
-          <li><a href="deneyim-paylas.html?salon=SCREENX" class="menu-vurgu-buton">Deneyim Paylaş</a></li>
+          <li><a href="sinemalar.html">Sinemalar</a></li>
         </ul>
       </nav>
     </div>
@@ -41,15 +41,14 @@
         <a href="premium-cinema.html" class="salon-kutu-link">PREMIUM CINEMA</a>
       </nav>
 
-      <!-- 1. BÖLÜM: ÇERÇEVESİZ SİNEMATİK SPLIT HERO -->
-      <section class="detay-split-hero split-tema-screenx" aria-labelledby="salon-baslik">
+      <section class="detay-split-hero split-tema-screenx">
         <div class="detay-ust-sol">
           <div class="detay-ust-kimlik">
             <div class="detay-marka-rozet">
               <img src="img/screenx-img/screenx-logo.png" alt="ScreenX" width="800" height="170" class="ters-beyaz-logo">
             </div>
-            <span class="detay-kimlik-ayirici" aria-hidden="true"></span>
-            <div class="detay-skor-blok" aria-label="CINEradar skoru 10 üzerinden 9.4">
+            <span class="detay-kimlik-ayirici"></span>
+            <div class="detay-skor-blok">
               <span class="detay-skor-deger">9.4</span>
               <span class="detay-skor-payda">/ 10</span>
               <span class="detay-skor-etiket">CINEradar Skoru</span>
@@ -63,15 +62,15 @@
 
           <div class="detay-ozet-serit">
             <span class="detay-ozet-oge">Koltuk Düzeni: <strong>270° Geniş Amfi</strong></span>
-            <span class="detay-serit-nokta" aria-hidden="true">·</span>
+            <span class="detay-serit-nokta">·</span>
             <span class="detay-ozet-oge">İdeal: <a href="#koltuk-plani">C–E Orta Blok</a></span>
             <button type="button" class="detay-sinema-buton" aria-expanded="false" aria-controls="sinemalar-panel">
-              İstanbul'da 5 Sinema <span class="detay-sinema-ok" aria-hidden="true">↓</span>
+              İstanbul'da 5 Sinema <span class="detay-sinema-ok">↓</span>
             </button>
           </div>
 
           <div id="sinemalar-panel" class="detay-sinema-panel" hidden>
-            <ul class="ozet-sinema-liste" role="list">
+            <ul class="ozet-sinema-liste">
               <li>Akasya AVM — Üsküdar</li>
               <li>Emaar Square Mall — Üsküdar</li>
               <li>Hilltown Küçükyalı — Maltepe</li>
@@ -79,7 +78,7 @@
               <li>Vadistanbul AVM — Sarıyer</li>
             </ul>
             <div class="detay-sinema-panel-alt">
-              <a href="sinemalar.html?salon=screenx" class="ozet-sinema-tumu-link">Tüm ScreenX Sinemaları ve Adresleri →</a>
+              <a href="sinemalar.html#screenx" class="ozet-sinema-tumu-link">Tüm ScreenX Sinemaları ve Adresleri →</a>
             </div>
           </div>
 
@@ -98,8 +97,7 @@
         </div>
       </section>
 
-      <!-- 2. BÖLÜM: 270 DERECE TAM PERDE GÖRÜNÜMÜ -->
-      <section class="detay-bolum" aria-labelledby="tam-perde-baslik">
+      <section class="detay-bolum">
         <h2 id="tam-perde-baslik" class="detay-bolum-baslik">Salon İçi 270° Tam Perde Görünümü</h2>
         <figure class="tam-perde-kapsayici">
           <div class="tam-perde-gorsel-alan">
@@ -108,8 +106,7 @@
         </figure>
       </section>
 
-      <!-- 3. BÖLÜM: DENEYİMLERİMİZ VE PUANLAMALARIMIZ -->
-      <section id="deneyim" class="detay-bolum" aria-labelledby="deneyim-baslik">
+      <section id="deneyim" class="detay-bolum">
         <h2 id="deneyim-baslik" class="detay-bolum-baslik">Deneyimlerimiz ve Puanlamalarımız</h2>
         <div class="deneyim-izgara">
           <div class="puan-karti">
@@ -160,8 +157,7 @@
         </div>
       </section>
 
-      <!-- 4. BÖLÜM: EDİTORYAL BENTO FOTOĞRAF VİTRİNİ -->
-      <section id="fotograflar" class="detay-bolum" aria-labelledby="foto-baslik">
+      <section id="fotograflar" class="detay-bolum">
         <h2 id="foto-baslik" class="detay-bolum-baslik">Salonda Çektiğimiz Fotoğraflar</h2>
         <div class="galeri-bento">
           <figure class="bento-kare bento-4">
@@ -202,21 +198,12 @@
         </div>
       </section>
 
-      <!-- 5. BÖLÜM: SALON KOLTUK PLANI -->
-      <section id="koltuk-plani" class="detay-bolum" aria-labelledby="koltuk-plani-baslik">
+      <section id="koltuk-plani" class="detay-bolum">
         <h2 id="koltuk-plani-baslik" class="detay-bolum-baslik">Salon Koltuk Planı ve İdeal Bölge</h2>
         <figure class="koltuk-plani-gorsel">
           <img src="img/screenx-img/screenx-koltuk-plani.svg" alt="ScreenX Salon 09 koltuk planı ve ideal bölge şeması" width="900" height="460" loading="lazy">
         </figure>
       </section>
-
-      <div class="alt-cagri-kutu">
-        <div>
-          <h3>Bu Salonda Film İzlediniz mi?</h3>
-          <p>Gözlemini ve varsa fotoğrafını ekleyip rehbere katkı sağlayabilirsin.</p>
-        </div>
-        <a href="deneyim-paylas.html?salon=SCREENX" class="beyaz-buton">Deneyim Paylaş →</a>
-      </div>
 
     </div>
   </main>
@@ -229,7 +216,7 @@
   </footer>
 
   <button type="button" id="misir-fab" class="misir-fab" aria-label="Sayfanın başına dön">
-    <span class="misir-fab-etiket" aria-hidden="true">Yukarı Çık</span>
+    <span class="misir-fab-etiket">Yukarı Çık</span>
     <img src="img/popcorn-fab.png" alt="" width="320" height="320" loading="lazy">
   </button>
 
