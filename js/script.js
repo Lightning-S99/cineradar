@@ -61,7 +61,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // 4. Fotograf buyutme penceresi (<dialog>)
-  const ogeler = Array.from(document.querySelectorAll(".tam-perde-kapsayici, .bento-kare"));
+  const ogeler = Array.from(document.querySelectorAll(".tam-perde-kapsayici, .koltuk-plani-tetik, .bento-kare"));
   if (ogeler.length > 0 && typeof HTMLDialogElement !== "undefined") {
     const fotograflar = ogeler
       .map((oge) => {

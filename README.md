@@ -2,7 +2,7 @@
 
 İstanbul'daki özel sinema salonu teknolojilerini gerçek saha fotoğrafları, salon özellikleri ve ideal koltuk şemalarıyla tanıtan statik web sitesi.
 
-**Sürüm:** `v2.6.7` · **Tür:** Statik ön yüz (derleme veya paket kurulumu gerektirmez)
+**Sürüm:** `v2.7.5` · **Tür:** Statik ön yüz (derleme veya paket kurulumu gerektirmez)
 
 ## Özellikler
 
@@ -44,7 +44,7 @@ CINEradar/
 │   ├── starium-img/
 │   └── premium-img/
 ├── _headers               # Güvenlik başlıkları (Netlify/Cloudflare Pages uyumlu)
-├── VERSION                # Proje sürüm numarası (2.6.7)
+├── VERSION                # Proje sürüm numarası (2.7.5)
 └── README.md
 ```
 
